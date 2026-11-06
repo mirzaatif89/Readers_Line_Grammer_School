@@ -1,11 +1,11 @@
-const CACHE_NAME = 'green-land-mobile-v2';
+const CACHE_NAME = 'readers-line-juniors-mobile-v3';
 const PRECACHE_URLS = [
     '/mobile.html',
     '/mobile.css?v=20260730-animated-shell-1',
     '/mobile.js?v=20260730-animated-shell-1',
     '/mobile.webmanifest',
     '/images/logo.jpeg',
-    '/school-theme.css?v=20261002-dashboard-cards-125',
+    '/school-theme.css?v=readers-line-juniors-20261106-v1',
     '/school-branding.js?v=20260924'
 ];
 

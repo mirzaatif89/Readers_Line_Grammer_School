@@ -509,3 +509,161 @@ body:not(.portal-dark) .teacher-portal select:focus { border-color: #55bcb3; out
   #dashboardStatsGrid .card-value { font-size: 23px; }
   #dashboardStatsGrid .card-icon { width: 30px; height: 30px; top: 10px; right: 10px; }
 }
+
+/* Readers' Line Juniors brand: charcoal foundation with the logo's solar yellow. */
+:root {
+  --primary-color: #f7cf19;
+  --primary-dark: #303135;
+  --secondary-color: #696a6e;
+  --accent-color: #f7cf19;
+  --bg-color: #f6f5f0;
+  --surface-color: #ffffff;
+  --text-primary: #303135;
+  --text-secondary: #6b6c70;
+  --border-color: #deded8;
+  --success-color: #4b4c50;
+  --shadow-sm: 0 4px 14px rgb(42 43 46 / 7%);
+  --shadow-md: 0 12px 30px rgb(42 43 46 / 11%);
+}
+
+body { background: #f6f5f0; color: #303135; }
+.dashboard-container .sidebar {
+  background: linear-gradient(180deg, #3f4044 0%, #28292c 100%);
+  color: #eeeeeb;
+  box-shadow: 8px 0 25px rgb(32 33 36 / 16%);
+}
+.dashboard-container .sidebar .logo-section { border-color: rgb(247 207 25 / 27%); background: rgb(255 255 255 / 6%); }
+.dashboard-container .sidebar .sidebar-logo-img { border-color: rgb(247 207 25 / 60%); background: #fff; }
+.dashboard-container .sidebar .logo-section::after,
+.dashboard-container .sidebar .user-info h4 { color: #fff; }
+.dashboard-container .sidebar .nav-item,
+.dashboard-container .sidebar .nav-subitem { color: #dadadc; }
+.dashboard-container .sidebar .nav-item:hover,
+.dashboard-container .sidebar .nav-subitem:hover { border-color: rgb(247 207 25 / 20%); background: rgb(247 207 25 / 10%); color: #fff; }
+.dashboard-container .sidebar .nav-item.active,
+.dashboard-container .sidebar .nav-subitem.active,
+.dashboard-container .sidebar .nav-dropdown.open > .nav-dropdown-toggle {
+  border-color: rgb(247 207 25 / 55%);
+  background: #fff1ac;
+  color: #303135;
+  box-shadow: inset 3px 0 #f7cf19, 0 4px 10px rgb(0 0 0 / 10%);
+}
+.dashboard-container .sidebar .nav-item svg,
+.dashboard-container .sidebar .nav-subitem svg { color: #f7cf19 !important; }
+.dashboard-container .sidebar .nav-item:nth-child(3n + 2) svg { color: #fff0a3 !important; }
+.dashboard-container .sidebar .nav-item:nth-child(3n) svg { color: #e5e5e6 !important; }
+.dashboard-container .sidebar .nav-item.active svg,
+.dashboard-container .sidebar .nav-subitem.active svg { border-color: #f7cf19; background: #fff9dc; color: #303135 !important; }
+.dashboard-container .sidebar .avatar { background: #f7cf19; color: #303135; }
+.dashboard-container .main-content { background: #f6f5f0; background-image: radial-gradient(ellipse at 92% 0%, #fff2ae 0, transparent 42%); }
+.dashboard-container .header { border-bottom-color: #deded8; }
+.dashboard-container .header h1,
+.dashboard-container .card-value { color: #303135; }
+.dashboard-container .card,
+.dashboard-container .table-container,
+.dashboard-container .content-panel { border-color: #dfdfda; box-shadow: var(--shadow-sm); }
+.dashboard-container .btn-primary,
+.dashboard-container .btn-success { border-color: #f7cf19; background: #f7cf19; color: #303135; box-shadow: 0 5px 13px rgb(247 207 25 / 22%); }
+.dashboard-container .btn-primary:hover,
+.dashboard-container .btn-success:hover { border-color: #303135; background: #303135; color: #fff; }
+.dashboard-container .btn-outline { border-color: #d5d5cf; color: #414246; }
+.dashboard-container .btn-outline:hover { border-color: #f7cf19; background: #fff9df; color: #303135; }
+.dashboard-container input:not([type='checkbox']):not([type='radio']),
+.dashboard-container select,
+.dashboard-container textarea { border-color: #d5d5cf; color: #303135; }
+.dashboard-container input:focus,
+.dashboard-container select:focus,
+.dashboard-container textarea:focus { border-color: #f7cf19; outline-color: #f7cf19; box-shadow: 0 0 0 3px rgb(247 207 25 / 20%); }
+.dashboard-container table thead th { background: #fff9df; color: #505155; border-bottom-color: #e2dfd1; }
+#dashboardStatsGrid .card { border-top-color: #f7cf19; }
+#dashboardStatsGrid .card:nth-child(3n + 2) { border-top-color: #4c4d50; }
+#dashboardStatsGrid .card:nth-child(3n) { border-top-color: #9d9da0; }
+#dashboardStatsGrid .card-icon { border-color: #f0e3a2; background: #fff9df; color: #595a5e; }
+
+.login-layout { background: #f6f5f0; }
+.login-header { background: linear-gradient(135deg, #3d3e42, #292a2d); box-shadow: inset 0 -4px #f7cf19; }
+.login-body .input-group input:focus { border-color: #f7cf19; box-shadow: 0 0 0 3px rgb(247 207 25 / 20%); }
+.login-body .btn-success { background: #f7cf19; color: #303135; }
+
+body:not(.portal-dark) { background: #f6f5f0; color: #303135; }
+body:not(.portal-dark) .portal-header { border-bottom-color: #deded8; box-shadow: 0 6px 20px rgb(42 43 46 / 7%); }
+body:not(.portal-dark) .portal-menu-btn,
+body:not(.portal-dark) .student-notification-button { border-color: #deded8; color: #45464a; }
+body:not(.portal-dark) .portal-container,
+body:not(.portal-dark) .portal-welcome-strip h1,
+body:not(.portal-dark) .student-profile-copy h2,
+body:not(.portal-dark) .portal-module-heading h2,
+body:not(.portal-dark) .portal-ad-content h3 { color: #303135; }
+body:not(.portal-dark) .portal-welcome-strip p,
+body:not(.portal-dark) .portal-module-heading p { color: #6b6c70; }
+body:not(.portal-dark) .user-card,
+body:not(.portal-dark) .stat-box,
+body:not(.portal-dark) .panel-card,
+body:not(.portal-dark) .module-card,
+body:not(.portal-dark) .student-portal-menu,
+body:not(.portal-dark) .student-notification-panel { border-color: #dfdfda; box-shadow: 0 8px 24px rgb(42 43 46 / 8%); }
+body:not(.portal-dark) .user-card::before { background: linear-gradient(180deg, #f7cf19, #ffe980); }
+body:not(.portal-dark) .user-avatar { background: #fff6c7; color: #45464a; outline-color: #fffbed; }
+body:not(.portal-dark) .meta-pill,
+body:not(.portal-dark) .portal-date-chip { border-color: #e3dfca; background: #fff9e1; color: #505155; }
+body:not(.portal-dark) .stat-box,
+body:not(.portal-dark) .teacher-portal .stat-card { border-left-color: #f7cf19; }
+body:not(.portal-dark) .student-action-btn,
+body:not(.portal-dark) .teacher-option-btn { border-color: #deded8; color: #45464a; box-shadow: 0 5px 16px rgb(42 43 46 / 7%); }
+body:not(.portal-dark) .student-action-btn:hover,
+body:not(.portal-dark) .teacher-option-btn:hover { border-color: #f7cf19; background: #f7cf19; color: #303135; }
+body:not(.portal-dark) .portal-ad-link { background: #303135; }
+body:not(.portal-dark) .portal-module-count { background: #fff6c7; color: #45464a; }
+body:not(.portal-dark) .student-portal-menu-item:hover,
+body:not(.portal-dark) .portal-menu-item:hover { background: #fff9df; color: #303135; }
+body:not(.portal-dark) .teacher-portal {
+  --portal-bg: #f6f5f0;
+  --portal-border: #deded8;
+  --portal-text: #303135;
+  --portal-muted: #6b6c70;
+  --portal-primary: #f7cf19;
+  --portal-primary-dark: #303135;
+  --portal-soft: #fff9df;
+  color: #303135;
+}
+
+body:has(.mobile-stage) {
+  --bg: #292a2d;
+  --bg-soft: #47484c;
+  --panel: rgb(61 62 66 / 84%);
+  --panel-strong: rgb(48 49 53 / 94%);
+  --accent: #f7cf19;
+  --accent-2: #fff0a3;
+  --accent-3: #fff9dd;
+  background: radial-gradient(circle at top left, rgb(247 207 25 / 22%), transparent 30%), radial-gradient(circle at bottom right, rgb(255 255 255 / 9%), transparent 28%), linear-gradient(180deg, #505155 0%, #38393d 52%, #292a2d 100%);
+}
+
+/* Public admission form, loaded after admission.css. */
+body.admission-page { background: #f6f5f0; }
+.admission-back,
+.admission-intro h1 em,
+.admission-submit-row p,
+.admission-footer a { color: #4d4e52; }
+.admission-intro h1,
+.admission-card-heading h2 { color: #303135; }
+.admission-intro > p:not(.eyebrow),
+.admission-contact span,
+.admission-card-heading p,
+.admission-footer { color: #6b6c70; }
+.admission-contact { border-top-color: #deded8; }
+.admission-contact a { color: #303135; }
+.admission-form-card { border-color: #dfdfda; box-shadow: 0 18px 48px rgb(42 43 46 / 10%); }
+.admission-card-heading,
+.admission-submit-row { border-color: #e5e3d9; }
+.admission-step { color: #303135; background: #fff1a7; }
+.admission-form-card form h3 { color: #3d3e42; }
+.admission-fields label { color: #56575b; }
+.admission-fields input,
+.admission-fields select,
+.admission-fields textarea { border-color: #d9d8d1; color: #303135; background: #fffefb; }
+.admission-fields input:focus,
+.admission-fields select:focus,
+.admission-fields textarea:focus { border-color: #f7cf19; box-shadow: 0 0 0 3px rgb(247 207 25 / 20%); }
+.admission-footer { border-top-color: #deded8; background: #ebeae4; }
+.admission-notice-icon { color: #303135; background: #fff5bf; }
+.admission-notice h2 { color: #303135; }
