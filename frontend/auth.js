@@ -793,7 +793,6 @@ if (window.Capacitor?.isNativePlatform?.()) {
 
             const navItems = [
                 { type: 'link', page: 'dashboard.html', label: 'Dashboard', icon: 'layout-dashboard' },
-                { type: 'link', page: 'banners.html', label: 'Banners', icon: 'image' },
                 { type: 'link', page: 'online_admissions.html', label: 'Online Admissions', icon: 'clipboard-list' },
                 { type: 'link', page: 'notifications.html', label: 'Notification', icon: 'bell-ring' },
                 { type: 'link', page: 'classes.html', label: 'Classes', icon: 'school' },

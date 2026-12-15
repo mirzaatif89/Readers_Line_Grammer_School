@@ -222,6 +222,20 @@
 
             <div style="max-width: 800px;">
                 <form id="settingsForm">
+                    <section class="settings-card" aria-labelledby="documentBrandingHeading">
+                        <h3 class="settings-section-title" id="documentBrandingHeading"><i data-lucide="image" size="18"></i> Print Forms &amp; Exam Settings</h3>
+                        <p class="settings-hint">Upload separate logos and signatures for fee challans, annual challans, notices, and result cards. Images are saved in this browser for this school.</p>
+                        <div class="settings-grid">
+                            <div class="input-group"><label for="feeChallanLogoSetting">Fee Challan Logo</label><input id="feeChallanLogoSetting" type="file" accept="image/*"></div>
+                            <div class="input-group"><label for="annualChallanLogoSetting">Annual Challan Logo</label><input id="annualChallanLogoSetting" type="file" accept="image/*"></div>
+                            <div class="input-group"><label for="noticeLogoSetting">Notice Logo</label><input id="noticeLogoSetting" type="file" accept="image/*"></div>
+                            <div class="input-group"><label for="resultCardLogoSetting">Result Card Logo</label><input id="resultCardLogoSetting" type="file" accept="image/*"></div>
+                            <div class="input-group"><label for="noticeSignatureSetting">Signature in Notice</label><input id="noticeSignatureSetting" type="file" accept="image/*"></div>
+                            <div class="input-group"><label for="resultCardSignatureSetting">Signature in Result Card</label><input id="resultCardSignatureSetting" type="file" accept="image/*"></div>
+                            <div class="input-group"><label for="assignedClassNamesSetting">Assign Classes Names</label><textarea id="assignedClassNamesSetting" rows="3" placeholder="One class name per line"></textarea></div>
+                            <div class="input-group"><label for="examNamesSetting">Exams Name Setting</label><textarea id="examNamesSetting" rows="3" placeholder="One exam name per line"></textarea></div>
+                        </div>
+                    </section>
                     <div class="settings-card">
                         <h3 class="settings-section-title">
                             <i data-lucide="key-round" size="18"></i> Admin Login Security
@@ -340,7 +354,7 @@
     </div>
 
     <script src="auth.js?v=20261002-sidebar-facility-nav1"></script>
-    <script src="script.js?v=20261002-sidebar-facility-nav1"></script>
+    <script src="script.js?v=school-admin-update-20261215"></script>
     <script>
         lucide.createIcons();
 

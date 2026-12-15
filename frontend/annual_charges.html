@@ -119,7 +119,7 @@
         </main>
     </div>
     <script src="auth.js?v=20261002-sidebar-facility-nav1"></script>
-    <script src="script.js?v=20261002-sidebar-facility-nav1"></script>
+    <script src="script.js?v=school-admin-update-20261215"></script>
     <script>
         let annualChargeStudents = [];
         let annualClassFeeDefaults = {};
@@ -164,7 +164,7 @@
 
         function getAnnualLogoSrc() {
             const branding = getAnnualBrandingSettings();
-            return branding.logoDataUrl || (typeof getBrandingLogoSrc === 'function' ? getBrandingLogoSrc() : 'images/logo.jpeg');
+            return branding.annualChallanLogoDataUrl || branding.logoDataUrl || (typeof getBrandingLogoSrc === 'function' ? getBrandingLogoSrc() : 'images/logo.jpeg');
         }
 
         function setAnnualLogoNode(node, logoSrc) {

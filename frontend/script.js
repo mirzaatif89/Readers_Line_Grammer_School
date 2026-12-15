@@ -874,6 +874,7 @@ function bindPasswordToggles() {
 
 document.addEventListener('DOMContentLoaded', () => {
     applyGlobalBranding();
+    populateConfiguredExamNames();
     initializeDashboardHome();
 
     // Perform initial sync from SQL Server. Public GET endpoints keep dashboard/list counts fresh even if token storage was cleared.
@@ -1279,6 +1280,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 });
+
+function populateConfiguredExamNames() {
+    let configured = [];
+    try {
+        const settings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}') || {};
+        configured = Array.isArray(settings.examNames) ? settings.examNames : [];
+    } catch (_) {}
+    document.querySelectorAll('#termTitle, #resultScheduleType, #examReportType').forEach((select) => {
+        const existing = new Set(Array.from(select.options || []).map((option) => option.value.trim().toLowerCase()));
+        configured.map((name) => String(name || '').trim()).filter(Boolean).forEach((name) => {
+            if (existing.has(name.toLowerCase())) return;
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            select.appendChild(option);
+            existing.add(name.toLowerCase());
+        });
+    });
+}
 
 // =======================================================
 // ==================== GENERIC HELPERS ==================
@@ -3421,40 +3441,7 @@ function applyBranchScopedStudentsView() {
 }
 
 function ensureBannersNav() {
-    const navLinks = document.querySelector('.nav-links');
-    const loggedInUser = getLoggedInUser();
-    if (!navLinks || !loggedInUser) return;
-    if (navLinks.querySelector('[data-banners-link]')) return;
-
-    const permissions = (() => {
-        try {
-            return JSON.parse(sessionStorage.getItem('eduCore_permissions_config') || '{}');
-        } catch (error) {
-            return {};
-        }
-    })();
-    const canAccessBanners = loggedInUser.role === 'Admin' ||
-        loggedInUser.role === 'Principal' ||
-        (window.eduCoreAuth && window.eduCoreAuth.canAccessPage(loggedInUser, permissions, 'banners.html'));
-
-    if (!canAccessBanners) return;
-
-    const currentPage = getCurrentPageName();
-    const studentsLink = Array.from(navLinks.querySelectorAll('a[href]'))
-        .find((link) => normalizeClientPageName(link.getAttribute('href') || '') === 'students.html');
-    const bannersLink = document.createElement('a');
-    bannersLink.href = toRoutePath('banners.html');
-    bannersLink.className = `nav-item${currentPage === 'banners.html' ? ' active' : ''}`;
-    bannersLink.dataset.bannersLink = 'true';
-    bannersLink.innerHTML = '<i data-lucide="image"></i><span>Banners</span>';
-
-    if (studentsLink) {
-        studentsLink.insertAdjacentElement('afterend', bannersLink);
-    } else {
-        navLinks.appendChild(bannersLink);
-    }
-
-    if (window.lucide) window.lucide.createIcons();
+    document.querySelectorAll('[data-banners-link]').forEach((link) => link.remove());
 }
 
 function ensureStudentRecordsNav() {
@@ -3528,7 +3515,6 @@ function ensureAdminSidebarCompleteness() {
     const currentPage = getCurrentPageName();
     const completeLinks = [
         { page: 'dashboard.html', label: 'Dashboard', icon: 'layout-dashboard' },
-        { page: 'banners.html', label: 'Banners', icon: 'image' },
         { page: 'classes.html', label: 'Classes', icon: 'school' },
         { page: 'students.html', label: 'Students', icon: 'users' },
         { page: 'student_scheduling.html', label: 'Students Scheduling', icon: 'calendar-clock' },
@@ -3629,7 +3615,6 @@ function renderAdminSidebarSequence() {
 
     const navItems = [
         { type: 'link', page: 'dashboard.html', label: 'Dashboard', icon: 'layout-dashboard' },
-        { type: 'link', page: 'banners.html', label: 'Banners', icon: 'image' },
         { type: 'link', page: 'online_admissions.html', label: 'Online Admissions', icon: 'clipboard-list' },
         { type: 'link', page: 'notifications.html', label: 'Notification', icon: 'bell-ring' },
         { type: 'link', page: 'classes.html', label: 'Classes', icon: 'school' },
@@ -5222,6 +5207,24 @@ function initializeDashboardHome() {
     const dashStudentCount = document.getElementById('dashStudentCount');
     if (!dashStudentCount) return;
 
+    const messageInput = document.getElementById('headOfficeMessageInput');
+    const messageDisplay = document.getElementById('headOfficeMessageDisplay');
+    const messageKey = 'eduCore_head_office_message';
+    if (messageInput && messageDisplay) {
+        const savedMessage = (window.schoolRecordStorage || localStorage).getItem(messageKey) || '';
+        messageInput.value = savedMessage;
+        messageDisplay.textContent = savedMessage || 'No message posted.';
+        const saveButton = document.getElementById('saveHeadOfficeMessageBtn');
+        if (saveButton && !saveButton.dataset.bound) {
+            saveButton.dataset.bound = 'true';
+            saveButton.addEventListener('click', () => {
+                const message = messageInput.value.trim();
+                (window.schoolRecordStorage || localStorage).setItem(messageKey, message);
+                messageDisplay.textContent = message || 'No message posted.';
+            });
+        }
+    }
+
     initDashboardRevenueMonthPicker();
     if (!dashStudentCount.closest('#dashboardStatsGrid')?.dataset.metricStorageBound) {
         const dashboardGrid = dashStudentCount.closest('#dashboardStatsGrid');
@@ -5599,6 +5602,8 @@ function getAvailableStudentClassOptions() {
     };
 
     DEFAULT_STUDENT_CLASS_ORDER.forEach(addClass);
+    const configuredClassNames = getBrandingSettings()?.assignedClassNames;
+    if (Array.isArray(configuredClassNames)) configuredClassNames.forEach(addClass);
     getData(STORAGE_KEY_CLASSES).forEach((item) => {
         addClass(splitStudentClassAndSection(item?.name || item?.classGrade).classGrade);
     });
@@ -6818,6 +6823,8 @@ function parseStudentQuickFilterValues(values) {
     const paidClasses = [];
     const unpaidClasses = [];
     let below5 = false;
+    let below7 = false;
+    let diseaseStudents = false;
     let polioList = false;
     let zeroFee = false;
 
@@ -6876,7 +6883,10 @@ function parseStudentQuickFilterValues(values) {
 
         if (value === 'age:below5') {
             below5 = true;
+            return;
         }
+        if (value === 'age:below7') { below7 = true; return; }
+        if (value === 'disease-students') diseaseStudents = true;
     });
 
     return {
@@ -6889,6 +6899,8 @@ function parseStudentQuickFilterValues(values) {
         unpaidClasses,
         polioList,
         below5,
+        below7,
+        diseaseStudents,
         zeroFee
     };
 }
@@ -6899,6 +6911,15 @@ function isStudentZeroFee(student) {
     const monthlyFee = Number(rawMonthlyFee || 0) || 0;
     const zeroFeeReason = String(student?.zeroFeeReason || student?.freeStudyReason || '').trim();
     return feeStatus === 'zero fee student' || student?.freeStudy === true || student?.freeStudy === 'true' || Boolean(zeroFeeReason) || (rawMonthlyFee !== '' && monthlyFee === 0);
+}
+
+function isStudentDiseaseRecord(student) {
+    const flagged = student?.hasDisease ?? student?.isDiseaseStudent ?? student?.diseaseStudent;
+    if (flagged === true || String(flagged || '').toLowerCase() === 'yes') return true;
+    const value = student?.disease ?? student?.diseases ?? student?.diseaseName ?? student?.diseaseStatus ?? student?.medicalCondition ?? student?.medicalConditions ?? student?.medicalHistory ?? student?.healthIssue ?? student?.healthProblem ?? student?.healthCondition ?? student?.illness;
+    if (Array.isArray(value)) return value.some((item) => String(item || '').trim());
+    const text = String(value ?? '').trim().toLowerCase();
+    return Boolean(text && !['none', 'no', 'n/a', 'na', 'healthy'].includes(text));
 }
 
 async function openStudentPerformanceReportFromEncoded(encodedPayload, reportMode = 'subject') {
@@ -6928,7 +6949,8 @@ async function openStudentPerformanceReportFromEncoded(encodedPayload, reportMod
     const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     const branding=typeof getBrandingSettings==='function'?getBrandingSettings():{};
     const schoolName=branding.schoolName||branding.schoolTitle||'Readers Line Grammer School Jand';
-    const logoSrc=typeof getBrandingLogoSrc==='function'?getBrandingLogoSrc():'images/logo.jpeg';
+    const logoSrc=branding.resultCardLogoDataUrl||(typeof getBrandingLogoSrc==='function'?getBrandingLogoSrc():'images/logo.jpeg');
+    const resultSignature=branding.resultCardSignatureDataUrl?`<img src="${esc(branding.resultCardSignatureDataUrl)}" alt="Authorized signature" style="display:block;max-width:150px;max-height:48px;object-fit:contain;margin:0 auto 4px">`:'';
     const obtainedTotal=examRows.reduce((sum,row)=>sum+(Number(row.obtainedMarks)||0),0);
     const marksTotal=examRows.reduce((sum,row)=>sum+(Number(row.totalMarks)||0),0);
     const overallPercentage=marksTotal>0?Math.round(obtainedTotal/marksTotal*100):null;
@@ -6947,7 +6969,7 @@ async function openStudentPerformanceReportFromEncoded(encodedPayload, reportMod
         .exam-report-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;border:1px solid #9fadb5;background:#fff}.exam-report-summary div{padding:9px 12px;border-right:1px solid #c8d0d4}.exam-report-summary div:last-child{border-right:0}.exam-report-summary b{display:block;color:#5c6c7a;font-size:9px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}.exam-report-summary strong{font-size:17px;color:#1a344c}.exam-report-summary .grade strong{color:#866420}.exam-report-feedback{margin-top:20px}.exam-report-feedback h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#364c5f}.exam-report-feedback div{height:22px;border-bottom:1px solid #c8d0d4}.exam-report-signatures{display:grid;grid-template-columns:1fr 1fr;gap:90px;margin:40px 34px 10px;text-align:center;font-size:11px;color:#35495a}.exam-report-signatures span{border-top:1px solid #465664;padding-top:7px}
         @media(max-width:680px){.exam-report-overlay{padding:6px}.exam-report-card{width:calc(100vw - 12px);max-height:97vh;padding:16px 12px 22px;border-radius:6px}.exam-report-actions{top:-16px;margin:-16px -12px 6px;padding:8px 10px}.exam-report-heading img{width:54px;height:54px}.exam-report-heading{gap:9px;padding:10px 4px 12px}.exam-report-heading h1{font-size:20px}.exam-report-heading p{font-size:9px}.exam-report-student{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:6px 9px}.exam-report-student div:nth-last-child(-n+3){border-bottom:1px solid #e2e6e7}.exam-report-student div:nth-last-child(-n+2){border-bottom:0}.exam-report-summary strong{font-size:14px}.exam-report-summary div{padding:8px 6px}.exam-report-signatures{gap:24px;margin:34px 8px 8px}}
         @page{size:A4 portrait;margin:5mm}@media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}html,body{width:100%;height:100%;margin:0!important;padding:0!important}body>*:not(.exam-report-overlay){display:none!important}.exam-report-overlay{position:static!important;display:block!important;padding:0!important;background:#fff!important}.exam-report-card{width:100%!important;max-width:none!important;height:287mm!important;min-height:287mm!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:visible!important;padding:9mm!important;border:1px solid #172b43!important;border-radius:0!important;box-shadow:none!important}.exam-report-card:before{width:72px;height:82px}.exam-report-card:after{width:78px;height:84px}.exam-report-actions{display:none!important}.exam-report-heading{padding:8px 12px 12px}.exam-report-heading img{width:58px;height:58px}.exam-report-student{margin:10px 0;padding:5px 9px}.exam-report-student div{padding:4px 2px;font-size:10px}.exam-report-student b{font-size:8px}.exam-report-section-title{margin:10px 0 5px}.exam-report-table-wrap{overflow:visible!important}.exam-report-table{min-width:0!important;width:100%!important;font-size:9px!important;table-layout:fixed!important}.exam-report-table th,.exam-report-table td{padding:7px 6px!important;white-space:normal!important;overflow-wrap:anywhere}.exam-report-table th:first-child,.exam-report-table td:first-child{width:24%}.exam-report-summary{margin-top:11px}.exam-report-summary div{padding:8px 10px}.exam-report-summary strong{font-size:14px}.exam-report-feedback{margin-top:15px}.exam-report-feedback div{height:20px}.exam-report-signatures{margin-top:auto!important;padding-top:35px;break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}}
-    </style><article class="exam-report-card"><div class="exam-report-actions"><button type="button" id="closeExamsReport">Close</button><button type="button" class="exam-report-print" id="printExamsReport">Print</button></div><header class="exam-report-heading"><img src="${esc(logoSrc)}" alt="${esc(schoolName)} logo"><div><h1>REPORT CARD</h1><p>${esc(schoolName)}</p></div></header><section class="exam-report-student"><div><b>Student Name</b>${esc(student.fullName||'Student')}</div><div><b>Student ID</b>${esc(student.studentCode||student.rollNo||'-')}</div><div><b>Father Name</b>${esc(student.fatherName||'-')}</div><div><b>Class</b>${esc(student.classGrade||'-')}</div><div><b>Section</b>${esc(student.section||'General')}</div><div><b>School Year / Exam</b>${esc(selectedYear||'All Years')} / ${esc(examLabel)}</div></section>${examRows.length?`<div class="exam-report-section-title"><h2>Subject Results</h2><span>${examRows.length} subjects recorded</span></div><div class="exam-report-table-wrap"><table class="exam-report-table"><thead><tr><th>Subject</th><th>Obtained Marks</th><th>Total Marks</th><th>Percentage</th><th>Grade</th></tr></thead><tbody>${examRows.map(row=>`<tr><td>${esc(row.subject||'-')}</td><td>${esc(row.obtainedMarks??'-')}</td><td>${esc(row.totalMarks??'-')}</td><td>${row.percentage==null?'-':`${Math.round(Number(row.percentage))}%`}</td><td>${esc(row.grade||'-')}</td></tr>`).join('')}</tbody><tfoot><tr><td>All Subjects</td><td>${obtainedTotal}</td><td>${marksTotal}</td><td>${overallPercentage==null?'-':`${overallPercentage}%`}</td><td>${overallGrade}</td></tr></tfoot></table></div><section class="exam-report-summary"><div><b>Obtained Marks</b><strong>${obtainedTotal}</strong></div><div><b>Total Marks</b><strong>${marksTotal}</strong></div><div><b>Percentage</b><strong>${overallPercentage==null?'-':`${overallPercentage}%`}</strong></div><div class="grade"><b>Overall Grade</b><strong>${overallGrade}</strong></div></section>`:'<p>No exam marks found for the selected year and exam type.</p>'}<section class="exam-report-feedback"><h3>Teacher Feedback</h3><div></div><div></div></section><div class="exam-report-signatures"><span>Class Teacher Signature</span><span>Principal Signature</span></div></article>`;
+    </style><article class="exam-report-card"><div class="exam-report-actions"><button type="button" id="closeExamsReport">Close</button><button type="button" class="exam-report-print" id="printExamsReport">Print</button></div><header class="exam-report-heading"><img src="${esc(logoSrc)}" alt="${esc(schoolName)} logo"><div><h1>REPORT CARD</h1><p>${esc(schoolName)}</p></div></header><section class="exam-report-student"><div><b>Student Name</b>${esc(student.fullName||'Student')}</div><div><b>Student ID</b>${esc(student.studentCode||student.rollNo||'-')}</div><div><b>Father Name</b>${esc(student.fatherName||'-')}</div><div><b>Class</b>${esc(student.classGrade||'-')}</div><div><b>Section</b>${esc(student.section||'General')}</div><div><b>School Year / Exam</b>${esc(selectedYear||'All Years')} / ${esc(examLabel)}</div></section>${examRows.length?`<div class="exam-report-section-title"><h2>Subject Results</h2><span>${examRows.length} subjects recorded</span></div><div class="exam-report-table-wrap"><table class="exam-report-table"><thead><tr><th>Subject</th><th>Obtained Marks</th><th>Total Marks</th><th>Percentage</th><th>Grade</th></tr></thead><tbody>${examRows.map(row=>`<tr><td>${esc(row.subject||'-')}</td><td>${esc(row.obtainedMarks??'-')}</td><td>${esc(row.totalMarks??'-')}</td><td>${row.percentage==null?'-':`${Math.round(Number(row.percentage))}%`}</td><td>${esc(row.grade||'-')}</td></tr>`).join('')}</tbody><tfoot><tr><td>All Subjects</td><td>${obtainedTotal}</td><td>${marksTotal}</td><td>${overallPercentage==null?'-':`${overallPercentage}%`}</td><td>${overallGrade}</td></tr></tfoot></table></div><section class="exam-report-summary"><div><b>Obtained Marks</b><strong>${obtainedTotal}</strong></div><div><b>Total Marks</b><strong>${marksTotal}</strong></div><div><b>Percentage</b><strong>${overallPercentage==null?'-':`${overallPercentage}%`}</strong></div><div class="grade"><b>Overall Grade</b><strong>${overallGrade}</strong></div></section>`:'<p>No exam marks found for the selected year and exam type.</p>'}<section class="exam-report-feedback"><h3>Teacher Feedback</h3><div></div><div></div></section><div class="exam-report-signatures"><span>${resultSignature}Class Teacher Signature</span><span>${resultSignature}Principal Signature</span></div></article>`;
     document.body.appendChild(examsModal);
     examsModal.querySelector('#closeExamsReport').onclick=()=>examsModal.remove();
     examsModal.querySelector('#printExamsReport').onclick=()=>window.print();
@@ -7486,6 +7508,8 @@ function renderStudents(term) {
     const paidClassSet = new Set(parsedFilters.paidClasses.map((className) => String(className || '').toLowerCase()));
     const unpaidClassSet = new Set(parsedFilters.unpaidClasses.map((className) => String(className || '').toLowerCase()));
     const requireBelow5 = parsedFilters.below5;
+    const requireBelow7 = parsedFilters.below7;
+    const requireDisease = parsedFilters.diseaseStudents;
     const requireZeroFee = parsedFilters.zeroFee;
 
     if (loggedInUser?.role === 'Branch' && loggedInUser.campusName) {
@@ -7508,6 +7532,8 @@ function renderStudents(term) {
         ) &&
         (genderSet.size === 0 || genderSet.has(String(s.gender || '').toLowerCase())) &&
         (!requireBelow5 || isStudentBelowAge(s, 5)) &&
+        (!requireBelow7 || isStudentBelowAge(s, 7)) &&
+        (!requireDisease || isStudentDiseaseRecord(s)) &&
         (classSet.size === 0 || classSet.has(String(s.classGrade || '').toLowerCase())) &&
         (sectionSet.size === 0 || sectionSet.has(String(s.section || 'General').toLowerCase())) &&
         (campusSet.size === 0 || campusSet.has(normalizeCampusFilterValue(getRecordCampusName(s)))) &&
@@ -8006,6 +8032,8 @@ function printStudentsList() {
     const classSet = new Set(parsedFilters.classes.map((className) => String(className || '').toLowerCase()));
     const feeStatusSet = new Set(parsedFilters.feeStatuses.map((status) => String(status || '').toLowerCase()));
     const requireBelow5 = parsedFilters.below5;
+    const requireBelow7 = parsedFilters.below7;
+    const requireDisease = parsedFilters.diseaseStudents;
     const requireZeroFee = parsedFilters.zeroFee;
 
     if (loggedInUser?.role === 'Branch' && loggedInUser.campusName) {
@@ -8030,6 +8058,8 @@ function printStudentsList() {
             ) &&
             (genderSet.size === 0 || genderSet.has(String(s.gender || '').toLowerCase())) &&
             (!requireBelow5 || isStudentBelowAge(s, 5)) &&
+            (!requireBelow7 || isStudentBelowAge(s, 7)) &&
+            (!requireDisease || isStudentDiseaseRecord(s)) &&
             (classSet.size === 0 || classSet.has(String(s.classGrade || '').toLowerCase())) &&
             (campusSet.size === 0 || campusSet.has(normalizeCampusFilterValue(getRecordCampusName(s)))) &&
             (feeStatusSet.size === 0 || feeStatusSet.has(String(getStudentStatusLabel(s) || '').toLowerCase())) &&
@@ -8379,7 +8409,7 @@ function populateStudentQuickFilterOptions() {
     if (needsRebuild) {
         quickFilter.innerHTML = performanceClassFilter
             ? '<option value="all">All Students</option>'
-            : '<option value="all">All Students</option><option value="gender:Male">Male Students</option><option value="gender:Female">Female Students</option><option value="zero-fee">Zero Fee Students</option><option value="age:below5">Below 5 Years Students</option>';
+            : '<option value="all">All Students</option><option value="gender:Male">Male Students</option><option value="gender:Female">Female Students</option><option value="zero-fee">Zero Fee Students</option><option value="age:below5">Below 5 Years</option><option value="age:below7">Below 7 Years</option><option value="disease-students">Disease Students</option>';
 
         if (classes.length) {
             const classGroup = document.createElement('optgroup');
@@ -9720,9 +9750,29 @@ async function loadSettings() {
         if (document.getElementById('sSession')) document.getElementById('sSession').value = data.session || '';
         if (document.getElementById('sPhone')) document.getElementById('sPhone').value = data.phone || '';
         updateBrandingLogoPreview(data.logoDataUrl || '');
+        const classNames = document.getElementById('assignedClassNamesSetting');
+        const examNames = document.getElementById('examNamesSetting');
+        if (classNames) classNames.value = Array.isArray(data.assignedClassNames) ? data.assignedClassNames.join('\n') : '';
+        if (examNames) examNames.value = Array.isArray(data.examNames) ? data.examNames.join('\n') : '';
     } else {
         updateBrandingLogoPreview('');
     }
+
+    ['feeChallanLogo', 'annualChallanLogo', 'noticeLogo', 'resultCardLogo', 'noticeSignature', 'resultCardSignature'].forEach((key) => {
+        const input = document.getElementById(`${key}Setting`);
+        if (!input || input.dataset.bound) return;
+        input.dataset.bound = 'true';
+        input.addEventListener('change', async (event) => {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+            try {
+                const dataUrl = await readFileAsDataUrl(file);
+                saveBrandingSettings({ [`${key}DataUrl`]: dataUrl });
+            } catch (error) {
+                alert(error.message || 'Image could not be saved.');
+            }
+        });
+    });
 
     await loadAdminCredentialSettings();
 }
@@ -9766,6 +9816,10 @@ async function handleSettingsSubmit(e) {
         if (document.getElementById('sSchoolTitle')) settings.schoolTitle = document.getElementById('sSchoolTitle').value;
         if (document.getElementById('sSession')) settings.session = document.getElementById('sSession').value;
         if (document.getElementById('sPhone')) settings.phone = document.getElementById('sPhone').value;
+        const classNames = document.getElementById('assignedClassNamesSetting');
+        const examNames = document.getElementById('examNamesSetting');
+        if (classNames) settings.assignedClassNames = classNames.value.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
+        if (examNames) settings.examNames = examNames.value.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
 
         saveBrandingSettings(settings);
         await saveAdminCredentialSettings();

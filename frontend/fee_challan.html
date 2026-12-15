@@ -1628,7 +1628,7 @@
     </div>
 
     <script src="auth.js"></script>
-    <script src="script.js?v=20261002-sidebar-facility-nav1"></script>
+    <script src="script.js?v=school-admin-update-20261215"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
     <script>
         const CHALLAN_BRANCH_CONTACTS = {
@@ -3704,7 +3704,7 @@
                     <div class="challan-paper compact-challan-paper">
                         <div class="compact-copy-label">${escapeHtml(copyLabel)}</div>
                         <div class="compact-school-header">
-                            <img src="images/logo.jpeg" alt="School logo">
+                            <img class="challan-school-logo" src="images/edunust.jpeg?v=edunust-20261203" alt="School logo">
                             <strong>${escapeHtml(data.schoolName)}</strong>
                         </div>
                         <div class="compact-school-address">${escapeHtml(data.schoolAddress)}</div>
@@ -4543,6 +4543,20 @@
             await Promise.all(workers);
             return results;
         }
+    </script>
+    <script>
+        (() => {
+            const applyFeeChallanLogo = () => {
+                let source = '';
+                try { source = JSON.parse((window.schoolRecordStorage || localStorage).getItem('eduCore_settings') || '{}').feeChallanLogoDataUrl || ''; } catch (_) {}
+                if (!source) return;
+                document.querySelectorAll('.challan-school-logo, .compact-school-header img').forEach((image) => { image.src = source; });
+            };
+            document.addEventListener('DOMContentLoaded', applyFeeChallanLogo);
+            window.addEventListener('beforeprint', applyFeeChallanLogo);
+            const preview = document.getElementById('challanPreview');
+            if (preview) new MutationObserver(applyFeeChallanLogo).observe(preview, { childList: true, subtree: true });
+        })();
     </script>
 </body>
 

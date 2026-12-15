@@ -394,7 +394,7 @@
     </div>
 
     <script src="auth.js?v=20261002-sidebar-facility-nav1"></script>
-    <script src="script.js?v=20261002-sidebar-facility-nav1"></script>
+    <script src="script.js?v=school-admin-update-20261215"></script>
     <script>
         let specialNotices = [];
         const SPECIAL_NOTICE_CLASS_OPTIONS = ['Play Group', 'Nursery', 'Prep', 'Class One', 'Class Two', 'Class Three', 'Class Four', 'Class Five', 'Class Six', 'Class Seven', 'Class Eight', 'Class Nine', 'Class Ten', 'Graduate'];
@@ -471,8 +471,10 @@
 
         function getNoticeDraft() {
             const noticeDate = document.getElementById('noticePrintDate').value || getTodayDateInputValue();
-            const showSignature = false;
-            const signatureLabel = '';
+            let noticeBranding = {};
+            try { noticeBranding = JSON.parse((window.schoolRecordStorage || localStorage).getItem('eduCore_settings') || '{}') || {}; } catch (_) {}
+            const showSignature = Boolean(noticeBranding.noticeSignatureDataUrl);
+            const signatureLabel = showSignature ? 'Principal' : '';
             const audienceType = getNoticeAudienceType();
             const selectedClass = getNoticeTargetClassGrade();
             const targetPortals = audienceType === 'school'
@@ -524,8 +526,11 @@
         function printCurrentNotice() {
             const draft = getNoticeDraft();
             if (!validateNotice(draft, false)) return;
+            let branding = {};
+            try { branding = JSON.parse((window.schoolRecordStorage || localStorage).getItem('eduCore_settings') || '{}') || {}; } catch (_) {}
+            const noticeLogo = branding.noticeLogoDataUrl || 'images/logo.png';
             const signatureHtml = draft.showSignature
-                ? `<span>${escapeHtml(draft.signatureLabel)}: __________</span>`
+                ? `<span>${branding.noticeSignatureDataUrl ? `<img src="${escapeHtml(branding.noticeSignatureDataUrl)}" alt="Signature" style="max-width:150px;max-height:55px;vertical-align:middle">` : ''} ${escapeHtml(draft.signatureLabel)}${branding.noticeSignatureDataUrl ? '' : ': __________'}</span>`
                 : '';
 
             const printWindow = window.open('', '_blank', 'width=900,height=700');
@@ -549,7 +554,7 @@
                 <body>
                     <div class="sheet">
                         <div class="head">
-                            <img class="logo" src="images/logo.jpeg" alt="School logo">
+                            <img class="logo" src="${escapeHtml(noticeLogo)}" alt="School logo">
                             <div><h1>Readers Line Grammer School Jand</h1><div>Official Special Notice</div></div>
                         </div>
                         <h2>${escapeHtml(draft.title)}</h2>

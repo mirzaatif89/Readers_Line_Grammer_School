@@ -515,16 +515,13 @@
                     </div>
                 </a>
 
-                <a href="banners.html" class="card" data-dashboard-card>
-                    <div class="card-title">Live Banners</div>
-                    <div class="card-value" id="dashLiveBannerCount">...</div>
-                    <div class="card-trend trend-up" id="dashLiveBannerDetail">
-                        <i data-lucide="image" size="16"></i> Active now
-                    </div>
-                    <div class="card-icon">
-                        <i data-lucide="image"></i>
-                    </div>
-                </a>
+                <section class="card" data-dashboard-card aria-labelledby="headOfficeMessageTitle">
+                    <div class="card-title" id="headOfficeMessageTitle">Head Office Message</div>
+                    <div class="card-trend" id="headOfficeMessageDisplay" aria-live="polite">No message posted.</div>
+                    <label class="sr-only" for="headOfficeMessageInput">Head Office Message</label>
+                    <textarea id="headOfficeMessageInput" rows="3" maxlength="1000" placeholder="Write a message for this school"></textarea>
+                    <button type="button" class="btn btn-primary" id="saveHeadOfficeMessageBtn">Save Message</button>
+                </section>
 
             </div>
 
@@ -562,7 +559,7 @@
     </div>
 
     <script src="auth.js?v=20261002-sidebar-facility-nav1"></script>
-    <script src="script.js?v=20261002-revenue-fix1"></script>
+    <script src="script.js?v=school-admin-update-20261215"></script>
     <script>
         async function executeAllDashboardEmails() {
             const button = document.getElementById('dashboardExecuteEmailsBtn');
