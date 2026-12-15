@@ -2,6 +2,24 @@ const express = require('express');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+
+// Passenger/cPanel may start Node with the account home as its working
+// directory. Always load the .env that belongs to this application root.
+require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
+
+const app = express();
+const server = http.createServer(app);
+
+// Hostinger's Node.js loader expects the entry file to bind a port immediately.
+// Start listening before loading the rest of this large application module.
+const PORT = Number(process.env.PORT || 3001);
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Readers Line Grammer School Jand API and frontend server running on port ${PORT}.`);
+    startServer().catch((err) => {
+        console.error('Startup background initialization failed:', err?.message || err);
+    });
+});
+
 const { Server } = require('socket.io');
 const cors = require('cors');
 const { Sequelize, DataTypes, Op } = require('sequelize');
@@ -14,12 +32,6 @@ const { buildFeeReminderEmail } = require('../api/_lib/emailTemplate');
 const apiCatalog = require('../api/_lib/apiCatalog');
 const { normalizeJsonUpload, parseMultipart, saveUploadedFile } = require('../api/_lib/uploadFile');
 
-// Passenger/cPanel may start Node with the account home as its working
-// directory. Always load the .env that belongs to this application root.
-require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
-
-const app = express();
-const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -5035,12 +5047,3 @@ module.exports = {
     isInitialized: () => isInitialized
 };
 
-if (require.main === module) {
-    const PORT = Number(process.env.PORT || 3001);
-    server.listen(PORT, '0.0.0.0', () => {
-        console.log(`Real-Time SQL Server running on port ${PORT}`);
-        startServer().catch((err) => {
-            console.error('Startup background initialization failed:', err?.message || err);
-        });
-    });
-}
